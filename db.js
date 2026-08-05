@@ -3,13 +3,23 @@
 // (โครงสร้างข้อมูลตั้งใจออกแบบให้ใกล้เคียงตารางฐานข้อมูลจริง เพื่อย้ายง่าย)
 
 const fs = require('fs');
-const path = require('path');const os = require('os');
+const path = require('path');
+const os = require('os');
 
+// กำหนด Path ให้ปลอดภัยสำหรับ Vercel
 const DATA_DIR = process.env.VERCEL ? path.join(os.tmpdir(), 'data') : path.join(__dirname, 'data');
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-}
 const DATA_FILE = path.join(DATA_DIR, 'store.json');
+
+// ฟังก์ชันช่วยสร้างโฟลเดอร์อย่างปลอดภัย
+function ensureDataDir() {
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+  } catch (e) {
+    console.error("Failed to create dir:", e);
+  }
+}
 function seedData(){
   const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0,10); };
   return {
@@ -48,22 +58,22 @@ function seedData(){
 }
 
 function load(){
+  ensureDataDir();
   if(!fs.existsSync(DATA_FILE)){
     const seed = seedData();
-    fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
     fs.writeFileSync(DATA_FILE, JSON.stringify(seed, null, 2));
     return seed;
   }
   return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
 }
-
 let state = load();
 
 function save(){
+function save(){
+  ensureDataDir();
   state.settings.lastBackup = new Date().toISOString();
   fs.writeFileSync(DATA_FILE, JSON.stringify(state, null, 2));
 }
-
 function nextId(prefix){
   state.idSeq += 1;
   return prefix + state.idSeq;
