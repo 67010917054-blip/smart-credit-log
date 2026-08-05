@@ -3,10 +3,13 @@
 // (โครงสร้างข้อมูลตั้งใจออกแบบให้ใกล้เคียงตารางฐานข้อมูลจริง เพื่อย้ายง่าย)
 
 const fs = require('fs');
-const path = require('path');
+const path = require('path');const os = require('os');
 
-const DATA_FILE = path.join(__dirname, 'data', 'store.json');
-
+const DATA_DIR = process.env.VERCEL ? path.join(os.tmpdir(), 'data') : path.join(__dirname, 'data');
+if (!fs.existsSync(DATA_DIR)) {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+}
+const DATA_FILE = path.join(DATA_DIR, 'store.json');
 function seedData(){
   const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0,10); };
   return {
