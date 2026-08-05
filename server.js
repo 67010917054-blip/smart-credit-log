@@ -26,8 +26,7 @@ const auth = require('./auth');
 })();
 
 const PORT = process.env.PORT || 3000;
-const PUBLIC_DIR = path.join(__dirname, 'public');
-
+const PUBLIC_DIR = path.join(process.cwd(), 'public');
 function sendJson(res, status, data){
   const body = JSON.stringify(data);
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
