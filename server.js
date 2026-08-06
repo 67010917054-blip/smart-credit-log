@@ -26,7 +26,7 @@ const auth = require('./auth');
 })();
 
 const PORT = process.env.PORT || 3000;
-const PUBLIC_DIR = path.join(process.cwd(), 'public');
+cconst PUBLIC_DIR = path.join(__dirname, 'public');
 function sendJson(res, status, data){
   const body = JSON.stringify(data);
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -56,23 +56,35 @@ const MIME = {
 
 function serveStatic(req, res, pathname){
   let filePath = path.join(PUBLIC_DIR, pathname === '/' ? 'index.html' : pathname);
-  if(!filePath.startsWith(PUBLIC_DIR)){ res.writeHead(403); res.end('Forbidden'); return; }
+  if(!filePath.startsWith(PUBLIC_DIR)) {
+    res.writeHead(403);
+    res.end('Forbidden');
+    return;
+  }
+
   fs.readFile(filePath, (err, data) => {
     if(err){
       // SPA-style fallback: เส้นทางที่ไม่รู้จักและไม่มีนามสกุลไฟล์ ให้ตกไปที่ index.html
       if(path.extname(pathname) === ''){
         fs.readFile(path.join(PUBLIC_DIR, 'index.html'), (e2, d2) => {
-          if(e2){ res.writeHead(404); res.end('Not found'); return; }
-          res.writeHead(200, { 'Content-Type': MIME['.html'] });
+          if(e2) {
+            res.writeHead(404);
+            res.end('Not found');
+            return;
+          }
+          res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
           res.end(d2);
         });
         return;
       }
-      res.writeHead(404); res.end('Not found');
+      res.writeHead(404);
+      res.end('Not found');
       return;
     }
+
     const ext = path.extname(filePath);
-    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+    const contentType = MIME[ext] || 'application/octet-stream';
+    res.writeHead(200, { 'Content-Type': contentType });
     res.end(data);
   });
 }
