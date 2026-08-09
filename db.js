@@ -69,7 +69,6 @@ function load(){
 let state = load();
 
 function save(){
-function save(){
   ensureDataDir();
   state.settings.lastBackup = new Date().toISOString();
   fs.writeFileSync(DATA_FILE, JSON.stringify(state, null, 2));
