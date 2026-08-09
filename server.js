@@ -98,7 +98,6 @@ function requireAuth(req, res){
 
 async function requestHandler(req, res) {
   const parsed = url.parse(req.url, true);
-  ...
   const pathname = parsed.pathname;
   const method = req.method;
 
