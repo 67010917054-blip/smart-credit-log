@@ -241,8 +241,12 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => {
-  console.log(`✅ Smart Credit Log กำลังทำงานที่ http://localhost:${PORT}`);
-  console.log(`   รหัสผ่านเข้าระบบ (ตั้งค่าใน .env ด้วย SHOP_PASSWORD): ${auth.getShopPassword()}`);
-  if(!line.isConfigured()) console.log('   ⚠️  ยังไม่ได้ตั้งค่า LINE_CHANNEL_ACCESS_TOKEN — การส่ง LINE จะเป็นโหมดจำลอง');
-});
+if (require.main === module) {
+  server.listen(PORT, () => {
+    console.log(`✅ Smart Credit Log กำลังทำงานที่ http://localhost:${PORT}`);
+    console.log(`   รหัสผ่านเข้าระบบ (ตั้งค่าใน .env ด้วย SHOP_PASSWORD): ${auth.getShopPassword()}`);
+    if(!line.isConfigured()) console.log('⚠️ ยังไม่ได้ตั้งค่า LINE_CHANNEL_ACCESS_TOKEN — การส่ง LINE จะเป็นโหมดจำลอง');
+  });
+}
+
+module.exports = server;
