@@ -96,8 +96,9 @@ function requireAuth(req, res){
   return false;
 }
 
-const server = http.createServer(async (req, res) => {
+async function requestHandler(req, res) {
   const parsed = url.parse(req.url, true);
+  ...
   const pathname = parsed.pathname;
   const method = req.method;
 
@@ -239,7 +240,8 @@ const server = http.createServer(async (req, res) => {
     console.error(err);
     sendJson(res, 500, { error: 'internal error', detail: String(err.message || err) });
   }
-});
+}
+const server = http.createServer(requestHandler);
 
 if (require.main === module) {
   server.listen(PORT, () => {
@@ -249,4 +251,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = server;
+module.exports = requestHandler;
